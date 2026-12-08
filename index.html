@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Birthday Ana</title>
+<meta name="claude:search" content="A playful birthday surprise website for a best friend. Visitors press Yes to open the surprise, pop floating balloons, blow out candles on a spinning cake and open an envelope to read a heartfelt birthday letter, then promise an angry stomping cartoon mouse a wedding invitation and lunch. Bright pink, sunshine yellow and sky blue party style with confetti, a played birthday tune and a cat-and-mouse friendship theme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+/* VOICE: giddy, loving, a best-friend inside joke turned into a party.
+   IDEA: a pop-up birthday card that unfolds into a whole party room.
+   PICTURE: a spinning three-tier cake with real candles you blow out, under a sky of poppable balloons.
+   COLOUR and TYPE: bubblegum pink lead, sunshine yellow support, sky blue accent; Pacifico for her name, Fredoka for everything else.
+   LAYOUT: one surprise gate, then stacked full-width party bands: hero, cake, letter, friendship facts, finale. */
+:root{color-scheme:light dark;--bg:light-dark(#fff6fb,#2a1430);--ink:light-dark(#3b1035,#ffeaf6);--pink:#ff4fa3;--pink2:light-dark(#ffd1e8,#5a2350);--sun:#ffcf3f;--sky:#3fb8ff;--card:light-dark(#ffffff,#3a1c40);--soft:light-dark(#7a4a72,#e7bcd9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Fredoka,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:700;line-height:1.05;text-wrap:balance;margin:0 0 .3em}
+h2{font-size:clamp(30px,5vw,46px)}
+.band{padding:clamp(36px,6vw,80px) max(5vw,16px);position:relative}
+.wrap{max-width:1100px;margin:0 auto}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:48px;padding:12px 28px;font-weight:600;font-size:18px}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.btn{background:var(--pink);color:#fff;box-shadow:0 6px 0 #c22b78;transition:transform .15s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c22b78}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<!-- ============ GATE ============ -->
+<style>
+#gate{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 20%,#ffe17a 0 12%,transparent 13%),radial-gradient(circle at 85% 30%,#9fe0ff 0 9%,transparent 10%),radial-gradient(circle at 70% 85%,#ffb3d9 0 14%,transparent 15%),var(--bg);transition:opacity .6s,visibility .6s}
+#gate.gone{opacity:0;visibility:hidden}
+.gcard{position:relative;width:min(560px,100%);background:var(--card);border-radius:28px;padding:clamp(26px,5vw,44px);text-align:center;box-shadow:0 24px 60px rgba(160,30,110,.22);border:4px solid var(--pink2)}
+.pals{font-size:54px;line-height:1;margin-bottom:10px}
+.pals span{display:inline-block;animation:chase 1.6s ease-in-out infinite}
+.pals span:last-child{animation-delay:.2s}
+@keyframes chase{50%{transform:translateX(14px) rotate(-8deg)}}
+.gcard h1{font-size:clamp(28px,5vw,40px)}
+.gcard p{color:var(--soft);margin:0 0 24px}
+.gbtns{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:70px}
+#yes{transition:transform .2s}
+#no{background:var(--pink2);color:var(--ink);position:relative;transition:left .25s,top .25s}
+#nomsg{min-height:1.6em;margin-top:16px;font-weight:600;color:var(--pink)}
+</style>
+<div id="gate" role="dialog" aria-labelledby="gt">
+  <div class="gcard">
+    <div class="pals" aria-hidden="true"><span>🐭</span><span>🐱</span></div>
+    <h1 id="gt">Ana, your Jerry made you a surprise!</h1>
+    <p>Do you want to open it?</p>
+    <div class="gbtns">
+      <button id="yes" class="btn">Yes! 🎁</button>
+      <button id="no">No</button>
+    </div>
+    <div id="nomsg" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- ============ HERO + BALLOONS ============ -->
+<style>
+#hero{min-height:92vh;display:grid;place-items:center;text-align:center;overflow:hidden;background:linear-gradient(180deg,light-dark(#bfe9ff,#1d2450) 0%,light-dark(#ffe3f2,#3a1740) 70%,var(--bg) 100%)}
+#sky{position:absolute;inset:0;overflow:hidden}
+.bal{position:absolute;bottom:-160px;width:70px;height:88px;border-radius:50% 50% 48% 52%/55% 55% 45% 45%;cursor:pointer;animation:rise linear infinite;border:0;padding:0;min-height:0}
+.bal::before{content:"";position:absolute;top:16%;left:20%;width:22%;height:26%;border-radius:50%;background:rgba(255,255,255,.55)}
+.bal::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:90px;background:light-dark(#b98aa8,#e9b9d6);transform:translateX(-50%)}
+.bal i{position:absolute;left:50%;top:97%;width:12px;height:9px;transform:translateX(-50%);clip-path:polygon(50% 0,100% 100%,0 100%);background:inherit}
+@keyframes rise{to{transform:translateY(calc(-100vh - 260px)) translateX(var(--sway))}}
+.pop{position:absolute;font-weight:700;color:var(--pink);font-size:20px;pointer-events:none;animation:popfade 1.6s ease-out forwards;white-space:nowrap;text-shadow:0 2px 0 #fff}
+@keyframes popfade{to{transform:translateY(-70px) scale(1.2);opacity:0}}
+.htext{position:relative;z-index:2;pointer-events:none}
+.htext .small{font-size:clamp(20px,3vw,28px);font-weight:600;color:var(--soft);letter-spacing:.02em}
+.name{font-family:Pacifico,cursive;font-weight:400;font-size:clamp(84px,17vw,190px);line-height:1.1;color:var(--pink);text-shadow:4px 4px 0 var(--sun),8px 8px 0 var(--sky);margin:.05em 0 .15em;animation:wob 3s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-3deg) scale(1.04)}}
+.hint{display:inline-block;background:var(--card);padding:8px 18px;border-radius:999px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+#popcount{color:var(--pink)}
+</style>
+<section id="hero" class="band" hidden>
+  <div id="sky" aria-label="Floating balloons, tap to pop them"></div>
+  <div class="htext">
+    <div class="small">Happy Birthday to my Tom</div>
+    <h1 class="name">Ana</h1>
+    <div class="hint">Tap the balloons to pop them! <span id="popcount">0</span> popped 🎈</div>
+  </div>
+</section>
+
+<!-- ============ CAKE ============ -->
+<style>
+#cakeband{text-align:center;background:var(--bg)}
+#cakeband p.lead{color:var(--soft);max-width:560px;margin:0 auto 26px}
+.stage{position:relative;height:clamp(330px,52vw,430px);display:grid;place-items:end center;margin-bottom:22px}
+.cake{position:relative;width:min(300px,78vw);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.tier{position:relative;border-radius:0 0 50% 50%/0 0 28px 28px;background-size:120px 100%;animation:spin 4s linear infinite;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08)}
+.tier::before{content:"";position:absolute;left:0;right:0;top:-24px;height:48px;border-radius:50%;background:var(--top)}
+.tier::after{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:radial-gradient(circle at 10px 0,var(--top) 10px,transparent 11px) 0 0/30px 22px repeat-x;animation:spin 4s linear infinite}
+.t1{width:100%;height:96px;--top:#fff3f9;background-image:linear-gradient(90deg,#ff7fbf 0 20%,#ff5aa8 20% 40%,#ff7fbf 40% 60%,#ff5aa8 60% 80%,#ff7fbf 80%);z-index:1}
+.t2{width:76%;height:82px;--top:#fffbe8;background-image:linear-gradient(90deg,#ffd862 0 25%,#ffc93a 25% 50%,#ffd862 50% 75%,#ffc93a 75%);z-index:2;margin-bottom:-2px}
+.t3{width:52%;height:70px;--top:#f2fbff;background-image:linear-gradient(90deg,#7fd2ff 0 25%,#53c0ff 25% 50%,#7fd2ff 50% 75%,#53c0ff 75%);z-index:3;margin-bottom:-2px}
+@keyframes spin{to{background-position:120px 0}}
+.plate{width:118%;height:34px;border-radius:50%;background:light-dark(#e9e3ee,#584763);box-shadow:0 10px 0 light-dark(#cfc5d6,#3b2e45);margin-top:-16px;z-index:0}
+.candles{position:absolute;bottom:246px;left:50%;transform:translateX(-50%);display:flex;gap:14px;z-index:5}
+.candle{position:relative;width:12px;height:52px;border-radius:4px;background:repeating-linear-gradient(-45deg,#fff 0 6px,var(--c) 6px 12px)}
+.flame{position:absolute;left:50%;bottom:100%;width:14px;height:24px;margin-left:-7px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff 0 20%,#ffe066 35%,#ff9b28 70%,transparent 72%);transform-origin:50% 90%;animation:flick .18s ease-in-out infinite alternate;transition:transform .35s,opacity .35s;filter:drop-shadow(0 0 8px #ffbe3b)}
+@keyframes flick{to{transform:scale(.9,1.08) rotate(3deg)}}
+.out .flame{transform:scale(0)!important;opacity:0}
+.smoke{position:absolute;left:50%;bottom:100%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:rgba(160,160,170,.55);opacity:0}
+.out .smoke{animation:smoke 1.8s ease-out forwards}
+@keyframes smoke{0%{opacity:.8}100%{opacity:0;transform:translate(10px,-70px) scale(4)}}
+.wish{font-weight:700;color:var(--pink);min-height:1.6em;font-size:22px;margin-top:16px}
+</style>
+<section id="cakeband" class="band" hidden>
+  <div class="wrap">
+    <h2>Make a wish, Ana 🎂</h2>
+    <p class="lead">Close your eyes, make your biggest wish, then blow out all the candles.</p>
+    <div class="stage">
+      <div class="cake" id="cake">
+        <div class="candles" id="candles"></div>
+        <div class="tier t3"></div>
+        <div class="tier t2"></div>
+        <div class="tier t1"></div>
+        <div class="plate"></div>
+      </div>
+    </div>
+    <button id="blow" class="btn">Blow the candles 🌬️</button>
+    <div class="wish" id="wish" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ LETTER ============ -->
+<style>
+#letterband{background:light-dark(#fff0b8,#3d2a12);text-align:center}
+.env{position:relative;width:min(460px,92vw);height:clamp(230px,40vw,290px);margin:24px auto 0;cursor:pointer;perspective:900px}
+.env .back{position:absolute;inset:0;background:#ff8cc4;border-radius:14px;box-shadow:0 18px 40px rgba(180,40,110,.25)}
+.env .front{position:absolute;inset:0;border-radius:14px;background:linear-gradient(to top right,#ff6fb3 50%,transparent 50.5%) left/50.5% 100% no-repeat,linear-gradient(to top left,#ff6fb3 50%,transparent 50.5%) right/50.5% 100% no-repeat;z-index:3;pointer-events:none}
+.env .flap{position:absolute;left:0;right:0;top:0;height:58%;background:#ff4fa3;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s;z-index:4}
+.env .seal{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:28px;z-index:5;transition:opacity .4s;box-shadow:0 4px 0 #d9a514}
+.env .paper{position:absolute;left:6%;right:6%;top:10%;bottom:6%;background:#fff;border-radius:10px;z-index:2;transition:transform .9s .4s;display:grid;place-items:center;color:#c22b78;font-family:Pacifico,cursive;font-size:24px}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .seal{opacity:0}
+.env.open .paper{transform:translateY(-46%)}
+.letter{max-width:680px;margin:34px auto 0;background:var(--card);border-radius:22px;padding:clamp(24px,5vw,44px);text-align:left;box-shadow:0 18px 44px rgba(0,0,0,.1);border:4px dashed var(--pink2);display:none}
+.letter.show{display:block;animation:up .7s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+.letter p{margin:0 0 1em;font-size:18px}
+.letter .hi{font-family:Pacifico,cursive;color:var(--pink);font-size:30px;margin-bottom:.6em}
+.letter .sign{text-align:right;font-family:Pacifico,cursive;color:var(--pink);font-size:24px;margin:0}
+.dua{background:light-dark(#e9f7ff,#1e3350);border-radius:14px;padding:14px 18px}
+</style>
+<section id="letterband" class="band" hidden>
+  <div class="wrap">
+    <h2>You've got mail 💌</h2>
+    <p style="color:var(--soft);margin:0">Tap the envelope to open your birthday letter.</p>
+    <div class="env" id="env" role="button" tabindex="0" aria-label="Open the birthday letter">
+      <div class="back"></div>
+      <div class="paper">For Ana 💖</div>
+      <div class="front"></div>
+      <div class="flap"></div>
+      <div class="seal" aria-hidden="true">💗</div>
+    </div>
+    <article class="letter" id="letter" aria-live="polite">
+      <p class="hi">Happy Birthday, my Tom! 🐱</p>
+      <p>We fight like Tom and Jerry, and the very next minute we act like nothing ever happened 😂 That's us, and I wouldn't change it for anything. No matter how much we argue, you are always the one praying for me, and that means more to me than you know.</p>
+      <p>You suddenly went far away to Colombo, and I miss you so much 🥺 But I'm SO proud of you. You're the first lady of our Bravers team to get a job, and you truly deserve it. 👩‍💼✨</p>
+      <p class="dua">🤲 May Allah bless you with good health, happiness and success, keep you safe in Colombo, and help you grow higher and higher in your career. Ameen.</p>
+      <p>Keep shining and keep making us proud. Distance can never change what we have. Love you always! 💕</p>
+      <p class="sign">– Your Jerry 🐭</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ FRIENDSHIP FACTS ============ -->
+<style>
+#facts{background:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:18px;margin-top:22px}
+.fact{background:var(--card);border-radius:22px;padding:24px;box-shadow:0 10px 26px rgba(0,0,0,.07);border-top:8px solid var(--c)}
+.fact b{display:block;font-size:clamp(38px,6vw,52px);line-height:1;color:var(--c)}
+.fact span{color:var(--soft);font-size:16px}
+.badge{margin-top:26px;display:flex;gap:18px;align-items:center;background:linear-gradient(90deg,var(--pink),#ff8a5b);color:#fff;border-radius:26px;padding:22px clamp(20px,4vw,34px);flex-wrap:wrap}
+.badge .medal{font-size:56px;line-height:1}
+.badge h3{margin:0;font-size:clamp(22px,3vw,28px)}
+.badge p{margin:4px 0 0;opacity:.95}
+</style>
+<section id="facts" class="band" hidden>
+  <div class="wrap">
+    <h2>Tom &amp; Jerry: the official stats</h2>
+    <div class="grid">
+      <div class="fact" style="--c:var(--pink)"><b>∞</b><span>Fights between us</span></div>
+      <div class="fact" style="--c:#f5a400"><b>1 min</b><span>Time it takes us to forget each fight</span></div>
+      <div class="fact" style="--c:var(--sky)"><b>Daily</b><span>Duas you make for me</span></div>
+      <div class="fact" style="--c:#2bbf7f"><b>100%</b><span>Chance I'm still your Jerry forever</span></div>
+    </div>
+    <div class="badge">
+      <div class="medal" aria-hidden="true">🏅</div>
+      <div>
+        <h3>First lady of the Bravers with a job!</h3>
+        <p>Colombo, get ready. Ana has arrived. The whole Bravers gang is cheering for you.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WEDDING WARNING ============ -->
+<style>
+#warn{background:light-dark(#fff3c4,#3a2a10)}
+.wbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,4vw,44px);align-items:center}
+@media(max-width:700px){.wbox{grid-template-columns:1fr}}
+.mouse{width:min(320px,80vw);margin:0 auto;display:block;overflow:visible}
+.m-body{transform-origin:150px 260px;animation:stomp .5s ease-in-out infinite}
+@keyframes stomp{25%{transform:translateX(-5px) rotate(-3deg)}75%{transform:translateX(5px) rotate(3deg)}}
+.fist{transform-box:fill-box;transform-origin:50% 100%;animation:shake .25s ease-in-out infinite alternate}
+.fist.r{animation-delay:.12s}
+@keyframes shake{to{transform:translateY(-10px) rotate(12deg)}}
+.steam{opacity:0;animation:steam 1.4s ease-out infinite}
+.steam.s2{animation-delay:.7s}
+@keyframes steam{0%{opacity:.9;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-46px) scale(1.4)}}
+.blush{animation:redden 1s ease-in-out infinite alternate}
+@keyframes redden{to{fill:#ff2d55}}
+.happy-only{opacity:0;transition:opacity .4s}
+.mouse.happy .angry-only{opacity:0}
+.mouse.happy .happy-only{opacity:1}
+.mouse.happy .m-body{animation:bounce .6s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-12px)}}
+.mouse.happy .fist,.mouse.happy .steam{animation:none;opacity:0}
+.heart{animation:float 1.6s ease-out infinite}
+.heart.h2{animation-delay:.5s}.heart.h3{animation-delay:1s}
+@keyframes float{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}
+.bubble{position:relative;background:var(--card);border-radius:24px;padding:clamp(20px,4vw,32px);box-shadow:0 14px 34px rgba(0,0,0,.1);border:4px solid #ff8a5b}
+.bubble h2{color:#e0452b}
+.rules{list-style:none;padding:0;margin:14px 0 20px}
+.rules li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:2px dashed var(--pink2);font-size:18px}
+.rules li:last-child{border:0}
+.rules b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:16px}
+.big{font-weight:700;color:#e0452b}
+#promise{background:#2bbf7f;box-shadow:0 6px 0 #1b8a5a}
+#pmsg{margin-top:14px;font-weight:700;color:#1b8a5a;min-height:1.5em}
+</style>
+<section id="warn" class="band" hidden>
+  <div class="wrap wbox">
+    <svg class="mouse" id="mouse" viewBox="0 0 300 320" role="img" aria-label="An angry little mouse stomping and shaking its fists">
+      <g class="steam"><circle cx="105" cy="38" r="12" fill="#d9d9e3"/><circle cx="118" cy="26" r="9" fill="#e7e7ef"/></g>
+      <g class="steam s2"><circle cx="195" cy="38" r="12" fill="#d9d9e3"/><circle cx="182" cy="26" r="9" fill="#e7e7ef"/></g>
+      <g class="happy-only"><text class="heart" x="70" y="70" font-size="28">💗</text><text class="heart h2" x="210" y="60" font-size="24">💖</text><text class="heart h3" x="140" y="40" font-size="22">💕</text></g>
+      <ellipse cx="150" cy="300" rx="90" ry="12" fill="rgba(0,0,0,.12)"/>
+      <g class="m-body">
+        <path d="M222 250 q60 10 50 -40 q-6 -30 22 -38" fill="none" stroke="#9aa3b5" stroke-width="7" stroke-linecap="round"/>
+        <ellipse cx="150" cy="235" rx="62" ry="58" fill="#aeb6c8"/>
+        <ellipse cx="150" cy="248" rx="38" ry="38" fill="#f4e9f2"/>
+        <ellipse cx="118" cy="292" rx="24" ry="11" fill="#ff9ec7"/><ellipse cx="182" cy="292" rx="24" ry="11" fill="#ff9ec7"/>
+        <g class="fist"><circle cx="76" cy="196" r="17" fill="#ffb3d1"/><path d="M90 214 L108 228" stroke="#aeb6c8" stroke-width="14" stroke-linecap="round"/></g>
+        <g class="fist r"><circle cx="224" cy="196" r="17" fill="#ffb3d1"/><path d="M210 214 L192 228" stroke="#aeb6c8" stroke-width="14" stroke-linecap="round"/></g>
+        <circle cx="86" cy="92" r="42" fill="#aeb6c8"/><circle cx="86" cy="92" r="26" fill="#ffb3d1"/>
+        <circle cx="214" cy="92" r="42" fill="#aeb6c8"/><circle cx="214" cy="92" r="26" fill="#ffb3d1"/>
+        <ellipse cx="150" cy="135" rx="66" ry="60" fill="#b9c0d1"/>
+        <ellipse class="blush" cx="108" cy="152" rx="13" ry="8" fill="#ff8fb5"/><ellipse class="blush" cx="192" cy="152" rx="13" ry="8" fill="#ff8fb5"/>
+        <g class="angry-only">
+          <path d="M108 106 L140 120" stroke="#3b1035" stroke-width="8" stroke-linecap="round"/>
+          <path d="M192 106 L160 120" stroke="#3b1035" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="126" cy="132" r="8" fill="#3b1035"/><circle cx="174" cy="132" r="8" fill="#3b1035"/>
+          <path d="M132 176 q18 -14 36 0" fill="none" stroke="#3b1035" stroke-width="6" stroke-linecap="round"/>
+        </g>
+        <g class="happy-only">
+          <path d="M116 132 q10 -12 20 0" fill="none" stroke="#3b1035" stroke-width="6" stroke-linecap="round"/>
+          <path d="M164 132 q10 -12 20 0" fill="none" stroke="#3b1035" stroke-width="6" stroke-linecap="round"/>
+          <path d="M128 164 q22 26 44 0 z" fill="#c22b78"/>
+        </g>
+        <ellipse cx="150" cy="152" rx="9" ry="7" fill="#ff5aa8"/>
+        <path d="M120 156 l-34 -6 M120 162 l-34 4 M180 156 l34 -6 M180 162 l34 4" stroke="#7a7f8f" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <div class="bubble">
+      <h2>⚠️ Official warning from Jerry!</h2>
+      <p style="margin:0">Ana, whenever your <b>big day</b> comes one day 👰💍 listen very carefully…</p>
+      <ul class="rules">
+        <li><b>1</b><span>You <span class="big">MUST</span> invite me to your wedding. No excuses!</span></li>
+        <li><b>2</b><span>Pahal saapaadu (lunch) is <span class="big">COMPULSORY</span>. Front seat, extra biriyani 🍛</span></li>
+        <li><b>3</b><span>If you forget to invite me… I will come and <span class="big">hunt you down</span> with my frying pan! 🍳😤</span></li>
+      </ul>
+      <button id="promise" class="btn">I promise, Jerry ✍️</button>
+      <div id="pmsg" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINALE ============ -->
+<style>
+#finale{text-align:center;background:linear-gradient(180deg,var(--bg),light-dark(#ffd6ea,#4a1a45))}
+#finale .name{font-size:clamp(56px,11vw,120px);animation:none}
+#finale p{color:var(--soft);margin:0 0 24px}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.ghost{background:var(--card);color:var(--ink);box-shadow:0 6px 0 var(--pink2)}
+</style>
+<section id="finale" class="band" hidden>
+  <div class="wrap">
+    <h2>One more time, all together…</h2>
+    <div class="name">Happy Birthday!</div>
+    <p>From your forever Jerry, with all the love in Batticaloa 💖</p>
+    <div class="row">
+      <button id="party" class="btn">More confetti 🎉</button>
+      <button id="song" class="ghost">Play the birthday tune 🎵</button>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- confetti ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let bits=[],raf=0;
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+size();addEventListener('resize',size);
+const cols=['#ff4fa3','#ffcf3f','#3fb8ff','#2bbf7f','#ff8a5b','#b26bff'];
+function confetti(n=160,x=innerWidth/2,y=innerHeight/3){
+  if(reduce)return;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*9;
+    bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6,r:4+Math.random()*6,c:cols[i%cols.length],t:Math.random()*6,life:160+Math.random()*80})}
+  if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,innerWidth,innerHeight);
+  bits=bits.filter(b=>b.life-->0&&b.y<innerHeight+40);
+  for(const b of bits){b.vy+=.22;b.vx*=.99;b.x+=b.vx;b.y+=b.vy;b.t+=.2;
+    cx.save();cx.translate(b.x,b.y);cx.rotate(b.t);cx.fillStyle=b.c;cx.fillRect(-b.r/2,-b.r/4,b.r,b.r/2);cx.restore()}
+  raf=bits.length?requestAnimationFrame(tick):0}
+
+/* ---------- birthday tune (Web Audio) ---------- */
+let ac;
+function tune(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const N={G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784};
+  const m=[['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
+           ['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',2]];
+  let t=ac.currentTime+.05;const beat=.42;
+  for(const [n,d] of m){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=N[n];
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d*beat*.95);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*beat);t+=d*beat}
+}catch(e){}}
+
+/* ---------- gate ---------- */
+const no=$('#no'),yes=$('#yes'),msg=$('#nomsg');let dodges=0;
+const lines=['Are you sure? 🥺','Jerry is crying now 🐭💧','Tom, please! 🙏','That button is broken 😜','Just press YES already! 💖'];
+function dodge(e){e.preventDefault();dodges++;
+  const card=$('.gcard').getBoundingClientRect(),w=no.offsetWidth,h=no.offsetHeight;
+  no.style.position='absolute';
+  no.style.left=Math.max(8,Math.random()*(card.width-w-16))+'px';
+  no.style.top=Math.max(8,Math.random()*(card.height-h-16))+'px';
+  msg.textContent=lines[Math.min(dodges-1,lines.length-1)];
+  yes.style.transform=`scale(${Math.min(1+dodges*.12,1.7)})`}
+no.addEventListener('pointerenter',dodge);no.addEventListener('click',dodge);no.addEventListener('touchstart',dodge,{passive:false});
+yes.addEventListener('click',()=>{
+  $('#gate').classList.add('gone');
+  for(const s of ['#hero','#cakeband','#letterband','#facts','#warn','#finale'])$(s).hidden=false;
+  balloons();confetti(220);tune();
+  setTimeout(()=>{$('#gate').remove()},700)});
+
+/* ---------- balloons ---------- */
+let popped=0;const pals=['#ff4fa3','#ffcf3f','#3fb8ff','#2bbf7f','#ff8a5b','#b26bff','#ff6f91'];
+const notes=['Happy Birthday Ana!','Love you Tom!','Bravers forever!','Pop! 💥','Stay awesome!','Miss you!','Ameen 🤲','Colombo star ⭐','Cake time!','Jerry was here 🐭'];
+function balloons(){const sky=$('#sky');const n=innerWidth<600?12:20;
+  sky.innerHTML=Array.from({length:n},(_,i)=>{const c=pals[i%pals.length],l=Math.random()*94,d=9+Math.random()*9,de=-Math.random()*d,s=.7+Math.random()*.6,sw=(Math.random()*80-40)|0;
+    return `<button class="bal" aria-label="Pop balloon" style="left:${l}%;background:${c};animation-duration:${d}s;animation-delay:${de}s;--sway:${sw}px;scale:${s}"><i></i></button>`}).join('');
+  sky.addEventListener('click',e=>{const b=e.target.closest('.bal');if(!b)return;
+    const r=b.getBoundingClientRect(),sr=sky.getBoundingClientRect();
+    const p=document.createElement('div');p.className='pop';p.textContent=notes[popped%notes.length];
+    p.style.left=(r.left-sr.left)+'px';p.style.top=(r.top-sr.top)+'px';sky.appendChild(p);setTimeout(()=>p.remove(),1700);
+    confetti(30,r.left+r.width/2,r.top+r.height/2);
+    b.style.visibility='hidden';popped++;$('#popcount').textContent=popped;
+    setTimeout(()=>{b.style.visibility='';b.style.animationDelay='0s';b.style.animationName='none';void b.offsetWidth;b.style.animationName=''},1500)})}
+
+/* ---------- cake ---------- */
+const cc=['#ff4fa3','#3fb8ff','#ffcf3f','#2bbf7f','#b26bff'];
+$('#candles').innerHTML=cc.map(c=>`<div class="candle" style="--c:${c}"><div class="flame"></div><div class="smoke"></div></div>`).join('');
+let blown=false;
+$('#blow').addEventListener('click',()=>{const cs=[...document.querySelectorAll('.candle')];
+  if(blown){cs.forEach(c=>c.classList.remove('out'));blown=false;$('#blow').textContent='Blow the candles 🌬️';$('#wish').textContent='';return}
+  cs.forEach((c,i)=>setTimeout(()=>c.classList.add('out'),i*180));blown=true;
+  setTimeout(()=>{$('#wish').textContent='Yaaay! Your wish is on its way, Ana! ✨';const r=$('#cake').getBoundingClientRect();confetti(200,r.left+r.width/2,r.top);tune()},cs.length*180+200);
+  $('#blow').textContent='Light them again 🕯️'});
+
+/* ---------- envelope ---------- */
+const env=$('#env');
+function openEnv(){if(env.classList.contains('open'))return;env.classList.add('open');
+  setTimeout(()=>{$('#letter').classList.add('show');const r=env.getBoundingClientRect();confetti(120,r.left+r.width/2,r.top)},1100)}
+env.addEventListener('click',openEnv);env.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEnv()}});
+
+/* ---------- wedding promise ---------- */
+let promised=false;
+$('#promise').addEventListener('click',()=>{const m=$('#mouse');promised=!promised;m.classList.toggle('happy',promised);
+  if(promised){$('#pmsg').textContent='Promise accepted! See you at the wedding, Ana. Save my biriyani 😋💍';$('#promise').textContent='Wait, I take it back 😜';
+    const r=m.getBoundingClientRect();confetti(160,r.left+r.width/2,r.top+r.height/3)}
+  else{$('#pmsg').textContent='WHAT?! Jerry is angry again! 😤';$('#promise').textContent='I promise, Jerry ✍️'}});
+
+/* ---------- finale ---------- */
+$('#party').addEventListener('click',()=>{confetti(260,innerWidth*.25,innerHeight*.4);confetti(260,innerWidth*.75,innerHeight*.4)});
+$('#song').addEventListener('click',tune);
+}
+</script>
+</body>
+</html>
